@@ -604,7 +604,8 @@ svg.mascot.off *{animation-play-state:paused!important}
 @media (prefers-reduced-motion: reduce){
   .btn,.chip,.icon-btn,.pick,.crew-mate,.thumb-edit,.card,.ing-list input,.ing-list input::before{transition:none}
   .card:hover,.card:focus-visible,.card:active{transform:rotate(var(--tilt,0deg))}
-  .toast,.modal,.modal-card,.cook,::view-transition-old(root),::view-transition-new(root){animation:none}
+  .toast,.modal,.modal-card,.cook{animation:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
 /* recipe actions */
 .more{position:relative;display:inline-block}
@@ -636,12 +637,13 @@ svg.mascot.off *{animation-play-state:paused!important}
 .sp-card .btn[disabled]{opacity:.45;pointer-events:none}
 /* floating timer pill */
 #timer-pill{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:45;max-width:calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 1rem/1.2 var(--font-ui);font-variant-numeric:tabular-nums;background:var(--pill);color:#fff;border:0;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 1rem/1.2 var(--font-ui);font-variant-numeric:tabular-nums;background:var(--pill);color:var(--ink);border:0;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
 #timer-pill[hidden]{display:none}
 #timer-pill:focus-visible{outline:3px solid var(--pink-strong);outline-offset:3px}
 #timer-pill.done{background:var(--pink-strong);color:var(--bg);animation:pill-pulse 1s ease-in-out infinite}
 @keyframes pill-pulse{50%{transform:translateX(-50%) scale(1.08)}}
 @media (prefers-reduced-motion: reduce){#timer-pill.done{animation:none}}
+body:has(#timer-pill:not([hidden])) .toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 /* my notes */
 .mynote h2{font-family:var(--font-flow);font-size:1.5rem;margin:0 0 6px}
 .mynote-btn{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:4px;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:4px}
@@ -2575,6 +2577,7 @@ function shopBadge(){
   b.setAttribute('aria-label', `Shopping list, ${n} item${n === 1 ? '' : 's'} to buy`);
 }
 function shopPaint(confirmAll){
+  const again = $('#layer .shop-card') ? ' style="animation:none"' : ''; // repaint, not a fresh open: don't replay the entrance
   const list = Shop.load();
   const body = confirmAll
     ? `<p>Clear all ${list.length} item${list.length === 1 ? '' : 's'} from the list?</p>
@@ -2588,7 +2591,7 @@ function shopPaint(confirmAll){
        <button class="btn btn-primary" type="button" data-act="shop-share">↗ Share list</button>
        <button class="btn btn-soft" type="button" data-close>Close</button></div>`;
   // openLayer focuses the first control when re-painting over itself
-  openLayer(`<div class="modal" data-close role="dialog" aria-modal="true" aria-labelledby="shop-h"><div class="modal-card shop-card">
+  openLayer(`<div class="modal" data-close role="dialog" aria-modal="true" aria-labelledby="shop-h"${again}><div class="modal-card shop-card"${again}>
     <h2 id="shop-h">🛒 Shopping list</h2>${body}</div></div>`);
 }
 document.addEventListener('change', e => {

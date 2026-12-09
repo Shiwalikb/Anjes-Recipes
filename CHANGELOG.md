@@ -109,6 +109,8 @@ Everything below is in `src/page.html`, built with `./build.sh`, and checked in 
   - Esc clears the box, then closes the list.
   - The no-results message suggests trying an ingredient instead.
 
+- **Fixes**: the timer pill was white-on-white in light mode. Reduced motion is now respected in older Safari. Toasts no longer cover the timer pill. The shopping list no longer flashes when it changes.
+
 ## Questions for Anje (nothing changed, her words kept as written)
 - Brownies: step 4 says "caster sugar" but the list says "Granulated sugar". Are they the same?
 - Brownies: is 170 / 180 degrees in °C?
