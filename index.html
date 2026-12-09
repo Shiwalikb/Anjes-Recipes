@@ -59,7 +59,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 img{max-width:100%}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--pink-strong);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:2.5px solid var(--pink-strong);outline-offset:3px}
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 /* ---------- header ---------- */
@@ -472,6 +472,82 @@ svg.mascot.off *{animation-play-state:paused!important}
 .tp-art svg{width:100%;height:100%}
 @media (max-width:520px){.sort-wrap>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.sort-sel{padding:4px 10px;font-size:.82rem}}
 @media (pointer:coarse){.sort-sel{min-height:44px}}
+/* design refresh */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;
+  --r-xs:4px;--r-sm:12px;--r-md:16px;--r-lg:22px;--r-xl:32px;
+  --hair:color-mix(in srgb,var(--ink) 14%,transparent);
+  --shadow-sm:0 1px 2px rgba(120,50,80,.08),0 4px 10px -6px rgba(150,70,100,.3)}
+/* accent ink that holds 4.5:1 on paper and tinted cards for every mascot */
+:is(.card,.recipe,.cook){--ai:color-mix(in srgb,var(--accent-ink,var(--pink-strong)) 60%,var(--ink))}
+:root[data-theme="dark"] :is(.card,.recipe,.cook){--ai:color-mix(in srgb,var(--accent-ink,var(--pink-strong)),#fff 55%)}
+.r-eyebrow,.r-title,.sec-name,.card-meta,.cook .cook-ing h3{color:var(--ai)}
+:root:not([data-theme="dark"]) :is(.hello b,.foot .love){background-image:linear-gradient(90deg,var(--pink-strong),#b4521e 60%,#8f4fc4)}
+/* header: one blurred sheet, one thin rainbow hairline, everything on a 44px line */
+.topbar .wrap{min-height:64px;gap:var(--sp-3);padding-block:var(--sp-2)}
+.topbar::after{height:2px;opacity:.85}
+.brand{gap:var(--sp-2)}
+.search input{min-height:44px;padding:0 var(--sp-4) 0 42px;border:1px solid var(--hair);background:color-mix(in srgb,var(--paper) 88%,transparent)}
+.search input:hover{border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
+.search input:focus{border-color:transparent;box-shadow:0 0 0 2px var(--pink-strong),0 0 0 6px color-mix(in srgb,var(--pink) 22%,transparent)}
+.search input:focus-visible{outline:none}
+.search input::placeholder{color:var(--ink-soft);opacity:1}
+.icon-btn,.btn-soft{border:1px solid var(--hair)}
+.btn-soft:hover,.icon-btn:hover{border-color:color-mix(in srgb,var(--pink-strong) 55%,transparent)}
+.results{border:1px solid var(--hair);border-radius:var(--r-lg);padding:var(--sp-2)}
+.result{border-radius:var(--r-sm);padding:var(--sp-2)}
+.result .mini{border-radius:var(--r-sm)}
+.results-empty{padding:var(--sp-5) var(--sp-4);font-size:1.35rem;line-height:1.3}
+/* focus: one ring everywhere, even on selected items */
+.crew-mate.on:focus-visible{outline:2.5px solid var(--pink-strong);outline-offset:2px}
+.card:focus-visible{outline-offset:5px}
+/* home hero rhythm: 8 / 16 / 12 / 16 / 24 */
+.hero{padding-block:var(--sp-6) 0}
+.hero-card{border:0;border-radius:var(--r-xl);padding:clamp(24px,4vw,44px) clamp(20px,4vw,48px) var(--sp-5)}
+.hero-card::before{opacity:.6}
+.eyebrow{margin:0 0 var(--sp-2);font-size:.95rem;letter-spacing:.04em}
+.hello{margin:0;line-height:1.12}
+.today-pick{margin:var(--sp-4) 0 0}
+.hero-card .sp-btn{margin-top:var(--sp-3)}
+.hero-sub{margin:var(--sp-4) 0 0;line-height:1.5}
+.crew-wrap{margin-top:var(--sp-5);padding-top:var(--sp-4)}
+.crew-label{margin:0 0 var(--sp-1);letter-spacing:.1em}
+/* filter row */
+.filters{align-items:center;gap:var(--sp-2);padding-block:var(--sp-5) 0}
+.chip{display:inline-flex;align-items:center;gap:var(--sp-1);padding:7px 14px;line-height:1.3;font-size:.875rem;font-weight:700;border:1px solid color-mix(in srgb,var(--c) 75%,transparent);box-shadow:inset 0 1px 0 var(--puff-hi),var(--shadow-sm)}
+.chip:hover{border-color:color-mix(in srgb,#3a1326 30%,var(--c))}
+/* selected = filled + darker rim + leading check, never colour alone */
+.chip[aria-pressed="true"]{border-color:color-mix(in srgb,#3a1326 45%,var(--c));box-shadow:inset 0 -2px 0 color-mix(in srgb,#3a1326 18%,transparent)}
+.sort-sel{border:1px solid var(--hair);padding:7px 14px;line-height:1.3}
+/* cards: paper, title, meta, peek */
+.grid{gap:var(--sp-6) var(--sp-5);padding-block:var(--sp-5) var(--sp-7)}
+.card{gap:0;padding:28px var(--sp-5) var(--sp-5);border-radius:var(--r-xs) var(--r-xs) var(--r-md) var(--r-md)}
+.card-title{margin:var(--sp-2) 0 0;font-size:1.5rem;line-height:1.3;text-shadow:1.5px 1.5px 0 color-mix(in srgb,var(--hl) 85%,transparent)}
+.card-meta{margin-top:var(--sp-1);font-size:.78rem;letter-spacing:.07em}
+.card-peek{margin-top:var(--sp-2)}
+.card:has(.card-photo) .card-peek{padding-right:52px}
+.card-heart{top:var(--sp-3);right:var(--sp-4)}
+.card-photo{padding:4px 4px 14px;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 16px -8px rgba(120,50,80,.4)}
+/* empty + not-found: a taped note, not loose text */
+.empty{position:relative;max-width:440px;margin:var(--sp-6) auto var(--sp-7);padding:var(--sp-6) var(--sp-5) var(--sp-6);background:var(--paper);border:1px solid var(--rim);border-radius:var(--r-xs) var(--r-xs) var(--r-lg) var(--r-lg);box-shadow:var(--shadow)}
+.empty::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:24px;margin-left:-48px;transform:rotate(-3deg);background:color-mix(in srgb,var(--pink) 45%,transparent);clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,4% 96%,0 50%)}
+.empty .mascot{width:128px;height:128px;margin:0 auto}
+.empty h2{margin:var(--sp-3) 0 var(--sp-2);font-size:1.75rem;line-height:1.3;text-wrap:balance}
+.empty p{margin:0 auto var(--sp-5);max-width:34ch;font-family:var(--font-serif);font-style:italic;text-wrap:pretty}
+.empty p:last-child{margin-bottom:0}
+/* recipe header */
+.back{margin-block:var(--sp-5) var(--sp-4)}
+.page{border-radius:var(--r-xs) var(--r-xs) var(--r-lg) var(--r-lg)}
+.r-head{gap:var(--sp-2) var(--sp-6)}
+.r-eyebrow{font-size:1rem}
+.r-title{margin:var(--sp-1) 0 var(--sp-4);line-height:1.22;text-shadow:2px 2px 0 var(--hl)}
+.meta{gap:var(--sp-2)}
+.meta span{display:inline-flex;align-items:center;min-height:32px;padding:2px 12px;border-style:solid;border-width:1px;font-size:.875rem}
+.r-actions{margin-top:var(--sp-5);padding-bottom:var(--sp-5);border-bottom-width:1.5px}
+.r-body{margin-top:var(--sp-6)}
+/* one radius scale for the remaining surfaces */
+.panel,.modal-card,.drop{border-radius:var(--r-lg)}
+.field input,.field select,.field textarea,.sync-form input,.thumb,.warn{border-radius:var(--r-sm)}
+.pick,.crop-stage{border-radius:var(--r-md)}
 /* mobile & polish */
 @media (max-width:520px){
   .page{padding:34px 14px 28px;border-width:7px}
@@ -486,6 +562,42 @@ svg.mascot.off *{animation-play-state:paused!important}
   .r-actions>.btn,.r-actions .more,.r-actions .more>summary{width:100%;box-sizing:border-box;justify-content:center;text-align:center}
   .more-menu{max-width:calc(100vw - 48px)}
 }
+/* motion polish */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-in-out:cubic-bezier(.65,0,.35,1);--ease-pop:cubic-bezier(.34,1.4,.64,1)}
+/* press: quick 100ms squeeze, slower 300ms release; replaces the .92/.86 squash and overshooting spring */
+.btn,.chip,.icon-btn,.pick,.crew-mate,.thumb-edit{transition:transform .3s var(--ease-out),box-shadow .2s,background .2s}
+.btn:active,.chip:active,.icon-btn:active,.pick:active,.crew-mate:active,.thumb-edit:active{transform:scale(.97);transition-duration:.1s}
+/* cards: smaller lift, same tilt; press settles flat and slightly smaller */
+.card{transition:transform .4s var(--ease-out),box-shadow .3s var(--ease-out)}
+.card:focus-visible{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-5px)}
+@media (hover:hover){.card:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-5px)}}
+.card:active{transform:perspective(900px) rotate(var(--tilt,0deg)) scale(.97);transition-duration:.1s}
+/* entrance: shorter, and capped so long lists don't trickle in for seconds */
+.grid.intro .card{animation-duration:.5s;animation-timing-function:var(--ease-out);animation-delay:calc(min(var(--i,0),8) * 50ms + 60ms)}
+/* route change: old page fades fast, new page fades up a few px */
+::view-transition-old(root){animation:mp-vt-out .16s var(--ease-out) both}
+::view-transition-new(root){animation:mp-vt-in .3s var(--ease-out) both}
+@keyframes mp-vt-out{to{opacity:0}}
+@keyframes mp-vt-in{from{opacity:0;transform:translateY(8px)}}
+/* toast: enter and exit in one run; 2.6s must match the setTimeout in toast() */
+.toast{animation:mp-toast 2.6s var(--ease-out) both}
+@keyframes mp-toast{0%{opacity:0;transform:translate(-50%,12px) scale(.96)}12%,90%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,6px) scale(.98)}}
+/* overlays: scrim fades, content scales up from .96 (never from 0) */
+.modal{animation:mp-fade .2s var(--ease-out) backwards}
+.modal-card{animation:mp-scale-in .25s var(--ease-out) backwards}
+.cook{animation:mp-scale-in .25s var(--ease-out) backwards}
+@keyframes mp-fade{from{opacity:0}}
+@keyframes mp-scale-in{from{opacity:0;transform:scale(.96)}}
+/* ingredient tick: grows from half size with a small pop, box gives under the finger */
+.ing-list input{transition:transform .2s var(--ease-out)}
+.ing-list input:active{transform:scale(.9);transition-duration:.08s}
+.ing-list input::before{opacity:0;transform:scale(.5);transition:transform .18s var(--ease-out),opacity .12s var(--ease-out)}
+.ing-list input:checked::before{opacity:1;transform:scale(1);transition-timing-function:var(--ease-pop),var(--ease-out)}
+@media (prefers-reduced-motion: reduce){
+  .btn,.chip,.icon-btn,.pick,.crew-mate,.thumb-edit,.card,.ing-list input,.ing-list input::before{transition:none}
+  .card:hover,.card:focus-visible,.card:active{transform:rotate(var(--tilt,0deg))}
+  .toast,.modal,.modal-card,.cook,::view-transition-old(root),::view-transition-new(root){animation:none}
+}
 /* recipe actions */
 .more{position:relative;display:inline-block}
 .more>summary{list-style:none;cursor:pointer}
@@ -493,12 +605,35 @@ svg.mascot.off *{animation-play-state:paused!important}
 .more-menu{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:170px;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--paper);border:2px dashed var(--rule);border-radius:16px;box-shadow:0 10px 26px rgba(90,40,60,.22)}
 .more-menu .btn{justify-content:flex-start;text-align:left}
 @media print{.more{display:none!important}}
+/* shopping list */
+.shop-btn{position:relative;font-size:1.15rem}
+.shop-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--pink-strong);color:var(--paper);font-size:.72rem;font-weight:800;line-height:20px;text-align:center}
+.shop-card{max-width:460px;text-align:left}
+.shop-card h2,.shop-card>p{text-align:center}
+.shop-groups{max-height:55vh;overflow:auto}
+.shop-from{margin:14px 0 4px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.shop-list{list-style:none;margin:0;padding:0}
+.shop-list li{border-bottom:1px solid var(--rule)}
+.shop-list label{display:flex;gap:10px;align-items:center;padding:6px 2px;cursor:pointer;font-family:var(--font-hand);font-size:1.3rem;line-height:1.25}
+.shop-list input{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:22px;height:22px;margin:0;border:2px solid var(--ink-soft);border-radius:6px;display:grid;place-content:center;cursor:pointer;background:var(--paper);color:var(--pink-strong);font:800 .9rem/1 var(--font-ui)}
+.shop-list input:checked{border-color:var(--pink-strong)}
+.shop-list input:checked::before{content:"✓"}
+.shop-list li.done span{text-decoration:line-through;text-decoration-color:var(--pink-strong);opacity:.6}
+@media (pointer:coarse){.shop-list label{min-height:44px}}
 /* surprise me */
 .sp-btn{margin-top:.6rem}
 .sp-card h2{min-height:1.2em}
 .sp-card:not(.sp-done) p{font-family:var(--font-flow);font-size:1.15rem;min-height:1.5em}
 .sp-card .row{gap:10px;flex-wrap:wrap}
 .sp-card .btn[disabled]{opacity:.45;pointer-events:none}
+/* floating timer pill */
+#timer-pill{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:45;max-width:calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 1rem/1.2 var(--font-ui);font-variant-numeric:tabular-nums;background:var(--pill);color:#fff;border:0;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+#timer-pill[hidden]{display:none}
+#timer-pill:focus-visible{outline:3px solid var(--pink-strong);outline-offset:3px}
+#timer-pill.done{background:var(--pink-strong);color:var(--bg);animation:pill-pulse 1s ease-in-out infinite}
+@keyframes pill-pulse{50%{transform:translateX(-50%) scale(1.08)}}
+@media (prefers-reduced-motion: reduce){#timer-pill.done{animation:none}}
 /* heart rating */
 .meta .rate{display:inline-flex;align-items:center;gap:2px;font-weight:inherit}
 .rate-b{font:inherit;font-size:1.3rem;line-height:1;background:none;border:0;padding:4px 3px;cursor:pointer;color:var(--pink-strong);min-width:32px;min-height:32px}
@@ -575,6 +710,7 @@ svg.mascot.off *{animation-play-state:paused!important}
       </div>
       <div class="top-actions">
         <button class="icon-btn btn sync-btn" id="sync-btn" type="button" hidden aria-label="Sign in to sync"></button>
+        <button class="icon-btn btn shop-btn" id="shop-btn" type="button" data-act="shop-open" aria-label="Shopping list" title="Shopping list"><span aria-hidden="true">🛒</span><span class="shop-n" aria-hidden="true" hidden></span></button>
         <button class="icon-btn btn" id="theme-btn" type="button" aria-label="Switch to dark mode" title="Light / dark"></button>
         <a class="btn btn-primary" href="#add" id="add-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -1451,13 +1587,13 @@ function renderHomeInner(){
 const TIMER_RE = /(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/gi;
 const timerize = (html, step = 0) => { let n = 0; return html.replace(TIMER_RE, (m, v, u) =>
   `<button type="button" class="timer" data-t="${step}:${n++}" data-secs="${Math.round(v * ({h:3600,m:60,s:1}[u[0].toLowerCase()]))}" data-l="${m}">${m}</button>`); };
-const clearTimers = id => { for (const k of [...timers.keys()]) if (k.startsWith(id + ':')) timers.delete(k); };
+const clearTimers = id => { for (const k of [...timers.keys()]) if (k.startsWith(id + ':')) timers.delete(k); saveTimers(); };
 const timerRid = () => { const i = route().id; return String(find(i)?.id ?? i); }; // real id, so keys match clearTimers
 const timers = new Map(); let timerTick = 0, beepCtx; // key: recipe id + step:index; end = ms timestamp (0 when paused)
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), p = n => String(n).padStart(2, '0'); return s >= 3600 ? `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`; };
 function paintTimers(){
   for (const t of timers.values()) if (t.end && Date.now() >= t.end) {
-    t.done = true; t.end = 0; toast(`Timer done: ${t.label} ⏲`);
+    t.done = true; t.end = 0; t.doneAt = Date.now(); saveTimers(); toast(`Timer done: ${t.label} ⏲`);
     try { const o = beepCtx.createOscillator(), g = beepCtx.createGain(); o.connect(g); g.connect(beepCtx.destination); g.gain.value = .2; o.frequency.value = 880; o.start(); o.stop(beepCtx.currentTime + .6); } catch {}
     navigator.vibrate && navigator.vibrate([300, 150, 300]);
   }
@@ -1468,14 +1604,16 @@ function paintTimers(){
     b.title = !t ? 'Tap to start a timer' : t.done ? 'Tap to reset' : t.end ? 'Tap to pause' : 'Tap to resume';
   }
   if (![...timers.values()].some(t => t.end)) { clearInterval(timerTick); timerTick = 0; }
+  paintPill();
 }
 function tapTimer(b){
   const k = timerRid() + ':' + b.dataset.t, t = timers.get(k), now = Date.now();
   try { beepCtx = beepCtx || new AudioContext(); beepCtx.resume(); } catch {} // unlock audio inside the tap
-  if (!t) timers.set(k, { end: now + b.dataset.secs * 1000, label: b.dataset.l });
+  if (!t) timers.set(k, { end: now + b.dataset.secs * 1000, label: b.dataset.l, rid: timerRid(), title: find(timerRid())?.title });
   else if (t.done) timers.delete(k);
   else if (t.end) { t.left = t.end - now; t.end = 0; }
   else t.end = now + t.left;
+  saveTimers();
   if (!timerTick) timerTick = setInterval(paintTimers, 1000);
   paintTimers();
 }
@@ -1510,6 +1648,7 @@ function renderRecipe(id){
             <a class="btn btn-soft" href="#edit-${esc(r.id)}">✎ Edit</a>
             <button class="btn btn-soft" type="button" data-act="print">🖨 Print</button>
             <button class="btn btn-soft" type="button" data-act="share">↗ Share</button>
+            <button class="btn btn-soft" type="button" data-act="shop-add">🛒 Add to shopping list</button>
             <button class="btn btn-danger" type="button" data-act="delete">Delete</button>
           </div></details>
         </div>
@@ -2312,6 +2451,112 @@ document.addEventListener('click', e => {
   if (b.dataset.sp === 'go') { closeLayer(); location.hash = '#recipe-' + b.dataset.id; }
   else surpriseOpen();
 });
+
+/* shopping list ('anje-shop'): [{text, from, done}] */
+const Shop = {
+  load(){ try { const a = JSON.parse(store.get('anje-shop')); return Array.isArray(a) ? a.filter(x => x && typeof x.text === 'string') : []; } catch { return []; } },
+  save(a){ store.set('anje-shop', JSON.stringify(a)); shopBadge(); }
+};
+const shopGroups = (list, line) => { const g = new Map(); list.forEach((x, i) => { const k = x.from || 'Other'; if (!g.has(k)) g.set(k, []); g.get(k).push(line(x, i)); }); return [...g]; };
+function shopBadge(){
+  const b = $('#shop-btn'), n = Shop.load().filter(x => !x.done).length;
+  $('.shop-n', b).textContent = n; $('.shop-n', b).hidden = !n;
+  b.setAttribute('aria-label', `Shopping list, ${n} item${n === 1 ? '' : 's'} to buy`);
+}
+function shopPaint(confirmAll){
+  const list = Shop.load();
+  const body = confirmAll
+    ? `<p>Clear all ${list.length} item${list.length === 1 ? '' : 's'} from the list?</p>
+       <div class="row"><button class="btn btn-soft" type="button" data-act="shop-open">Keep them</button>
+       <button class="btn btn-danger solid" type="button" data-act="shop-clear-all-yes">Clear all</button></div>`
+    : !list.length ? '<p>Nothing on the list yet. Open a recipe, tap ⋯ More, then 🛒 Add to shopping list.</p><div class="row"><button class="btn btn-soft" type="button" data-close>Close</button></div>'
+    : `<div class="shop-groups">${shopGroups(list, (x, i) => `<li class="${x.done ? 'done' : ''}"><label><input type="checkbox" data-shop="${i}" ${x.done ? 'checked' : ''}><span>${esc(x.text)}</span></label></li>`)
+        .map(([g, lis]) => `<h3 class="shop-from">${esc(g)}</h3><ul class="shop-list">${lis.join('')}</ul>`).join('')}</div>
+       <div class="row"><button class="btn btn-soft" type="button" data-act="shop-clear-done">Clear ticked</button>
+       <button class="btn btn-danger" type="button" data-act="shop-clear-all">Clear all</button>
+       <button class="btn btn-primary" type="button" data-act="shop-share">↗ Share list</button>
+       <button class="btn btn-soft" type="button" data-close>Close</button></div>`;
+  // openLayer focuses the first control when re-painting over itself
+  openLayer(`<div class="modal" data-close role="dialog" aria-modal="true" aria-labelledby="shop-h"><div class="modal-card shop-card">
+    <h2 id="shop-h">🛒 Shopping list</h2>${body}</div></div>`);
+}
+document.addEventListener('change', e => {
+  const cb = e.target.closest && e.target.closest('input[data-shop]'); if (!cb) return;
+  const list = Shop.load(), x = list[+cb.dataset.shop]; if (!x) return;
+  x.done = cb.checked; Shop.save(list); cb.closest('li').classList.toggle('done', x.done);
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-act^="shop-"]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'shop-add') {
+    const r = find(route().id); if (!r) return;
+    const t = tickFor(r.id), list = Shop.load(), have = new Set(list.map(x => x.text.trim().toLowerCase()));
+    let n = 0;
+    (r.sections || []).forEach((s, si) => s.items.forEach((it, ii) => {
+      const k = it.trim().toLowerCase();
+      if (t.ing[si + '-' + ii] || !k || have.has(k)) return; // skip ticked, blank and duplicates
+      have.add(k); list.push({ text: it.trim(), from: r.title || 'Untitled recipe', done: false }); n++;
+    }));
+    Shop.save(list); toast(n ? `Added ${n} item${n === 1 ? '' : 's'} 🛒` : 'Already on your list 🛒');
+  } else if (a === 'shop-open') shopPaint();
+  else if (a === 'shop-clear-done') { Shop.save(Shop.load().filter(x => !x.done)); shopPaint(); }
+  else if (a === 'shop-clear-all') shopPaint(true);
+  else if (a === 'shop-clear-all-yes') { Shop.save([]); shopPaint(); toast('List cleared'); }
+  else if (a === 'shop-share') {
+    const text = ['Shopping list 🛒', ...shopGroups(Shop.load(), x => (x.done ? '✓ ' : '• ') + x.text).flatMap(([g, xs]) => ['', g, ...xs]), '', "— from Anje's Recipes ♡"].join('\n');
+    try {
+      if (navigator.share) await navigator.share({ title: 'Shopping list', text });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(text); toast('List copied — paste it anywhere ♡'); }
+      else toast("Couldn't share the list — sharing isn't available here");
+    } catch (err) { if (err.name !== 'AbortError') toast("Couldn't share the list — try again"); }
+  }
+});
+shopBadge();
+
+/* timers survive a reload ('anje-timers') + a floating pill that shows the next one on every page */
+function saveTimers(){ // only running timers are kept; paused / done ones are not
+  const out = {};
+  for (const [k, t] of timers) if (t.end) out[k] = { end: t.end, label: t.label, rid: t.rid, title: t.title };
+  store.set('anje-timers', JSON.stringify(out));
+}
+const spoken = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), u = (n, w) => n ? `${n} ${w}${n > 1 ? 's' : ''}` : '';
+  return [u(Math.floor(s / 3600), 'hour'), u(Math.floor(s / 60) % 60, 'minute'), u(s % 60, 'second')].filter(Boolean).join(' ') || '0 seconds'; };
+function paintPill(){
+  let p = document.getElementById('timer-pill');
+  if (!p) {
+    p = document.createElement('button'); p.type = 'button'; p.id = 'timer-pill'; p.setAttribute('aria-live', 'off'); p.hidden = true;
+    p.addEventListener('click', () => p.dataset.rid && openRecipe(p.dataset.rid));
+    document.body.appendChild(p);
+  }
+  const now = Date.now(), all = [...timers.values()];
+  const done = all.filter(t => t.done && now - t.doneAt < 10000).sort((a, b) => b.doneAt - a.doneAt);
+  const live = all.filter(t => t.end).sort((a, b) => a.end - b.end);
+  const t = done[0] || live[0], more = done.length + live.length - 1;
+  p.hidden = !t || !!$('#layer .cook'); // cook mode shows its own timers
+  p.inert = !!$('#layer').firstChild;   // under a modal, like the rest of the page
+  clearTimeout(p._done);
+  if (done[0]) p._done = setTimeout(paintPill, 10000 - (now - done[0].doneAt)); // tick may have stopped; drop "Done!" on time
+  if (!t) return;
+  const title = t.title || find(t.rid ?? '')?.title || 'recipe', plus = more > 0 ? ` · +${more} more` : '';
+  p.dataset.rid = t.rid ?? '';
+  p.classList.toggle('done', !!done[0]);
+  p.textContent = (done[0] ? '⏰ Done!' : '⏲ ' + mmss(t.end - now)) + ' · ' + title + plus;
+  p.setAttribute('aria-label', (done[0] ? `Timer done for ${title}` : `Timer ${spoken(t.end - now)} left for ${title}`) + (more > 0 ? `, plus ${more} more` : ''));
+}
+new MutationObserver(paintPill).observe($('#layer'), { childList: true }); // cook mode / modals open and close
+{ // restore on boot; storage is untrusted, so check shapes
+  let o = null; try { o = JSON.parse(store.get('anje-timers')); } catch {}
+  const missed = [], now = Date.now();
+  if (o && typeof o === 'object') for (const k of Object.keys(o)) {
+    const t = o[k]; if (!t || typeof t.end !== 'number' || typeof t.label !== 'string') continue;
+    if (t.end > now) timers.set(k, { end: t.end, label: t.label, rid: t.rid == null ? undefined : String(t.rid), title: typeof t.title === 'string' ? t.title : undefined });
+    else missed.push(t.label);
+  }
+  saveTimers(); // drops the expired ones, so their toast shows once
+  if (missed.length) toast(`⏰ ${missed.join(', ')} timer${missed.length > 1 ? 's' : ''} finished`);
+  if (timers.size && !timerTick) timerTick = setInterval(paintTimers, 1000);
+  paintPill();
+}
 
 /* 5. tap a mascot and it does its trick */
 const TRICKS = { prawn:'flip', fish:'bubbles', cake:'candle', donut:'spin', brownie:'squish', cupcake:'jump', cookie:'roll', egg:'wobble',

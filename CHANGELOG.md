@@ -79,6 +79,27 @@ Everything below is in `src/page.html`, built with `./build.sh`, and checked in 
 
 - **Review fixes**: focus returns to Surprise me after closing it. Esc now closes an open photo even when the More menu was open. The dark-mode Delete confirm button is readable again. A malformed "cooked" entry from a backup can't break the home page.
 
+## Round 5: shopping list, floating timer, smoother motion, design refresh
+- **🛒 Shopping list**: "⋯ More → Add to shopping list" adds the ingredients you haven't ticked, without duplicates. A cart button in the header shows the count.
+  - The list is grouped by recipe. Tick items as you shop; ticked items are struck through with a ✓.
+  - "Clear ticked", "Clear all" and "Share list".
+- **⏲ Floating timer**: a small pill at the bottom shows the next timer from any page ("⏲ 29:52 · Brownies"). Tapping it opens the recipe.
+  - Timers now survive closing the app.
+  - When one finishes, the pill pulses "⏰ Done!".
+- **Smoother motion**:
+  - One consistent "spring" easing everywhere.
+  - Buttons give gentle press feedback.
+  - Cards lift a little less, and only with a mouse, so they don't stay lifted after a tap on phones.
+  - Faster card entrance, and a soft fade and slide between pages.
+  - The toast fades in and out, dialogs open with a soft scale-in, and checkbox ticks pop.
+  - All of it is switched off for people who prefer reduced motion.
+- **Design refresh**:
+  - Consistent spacing and corner sizes.
+  - Thinner, calmer borders and a slimmer header line.
+  - A clear search focus ring and one consistent focus ring style.
+  - Tidier chips and cards, and the empty state is a taped paper note.
+  - Light-mode text on yellow and orange recipes now meets contrast rules (it was too faint).
+
 ## Questions for Anje (nothing changed, her words kept as written)
 - Brownies: step 4 says "caster sugar" but the list says "Granulated sugar". Are they the same?
 - Brownies: is 170 / 180 degrees in °C?
