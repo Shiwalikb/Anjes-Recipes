@@ -36,7 +36,8 @@ self.addEventListener('activate', e => {
 const fromCache = async (cacheName, req) => (await caches.open(cacheName)).match(req, { ignoreSearch: cacheName === CORE });
 // only good responses are saved; opaque ones are never cached (we can't tell if they failed)
 async function put(cacheName, key, res){
-  if (res && res.ok) { try { await (await caches.open(cacheName)).put(key, res.clone()); } catch {} }
+  const copy = res && res.ok && res.clone(); // clone before any await: the page may start reading the body
+  if (copy) { try { await (await caches.open(cacheName)).put(key, copy); } catch {} }
   return res;
 }
 // third-party files: fetched in cors mode so we can check res.ok; if the server refuses cors, pass through uncached

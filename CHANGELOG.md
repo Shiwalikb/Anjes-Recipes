@@ -54,6 +54,29 @@ Everything below is in `src/page.html`, built with `./build.sh`, and checked in 
   - `build.sh` now stops if a file the offline cache expects is missing.
 - **Integration fix**: cook mode and the saved check-offs were built separately, and testing them together found a crash, which is now fixed.
 
+## Round 4: ratings, surprise, phone polish, fixes
+- **♥ Rate recipes 1–5**: hearts on each recipe ("Not for me" … "Loved it"). Cards show ♥♥♥♥♡, and the Sort menu gained "Top rated". Filled and outline hearts differ in shape, not just colour.
+- **🎲 Surprise me**: shuffles the mascots, then picks a recipe. It leans towards ones you haven't cooked lately and towards favourites, and offers "Let's cook this ♡" or "Another one".
+- **Phone layout**:
+  - The recipe buttons sit in a tidy 2-column grid.
+  - Small text is bigger and margins are tighter.
+  - No sideways wobble, and checkboxes line up with the first line of text.
+  - Shadows have a softer pink tint.
+- **Reliability**:
+  - Editing a recipe that changed in the meantime no longer reverts it.
+  - Dropping a photo just outside the box no longer navigates away and loses the form.
+  - Timers stop when their recipe is deleted or its steps change.
+  - Memory leaks from photo previews are fixed.
+  - One corrupt saved recipe can't crash the app.
+  - If the recipe box can't be opened, she's told, and the sample recipes are never shown over her real ones.
+- **Offline fix**: a timing bug meant pages, photos and fonts were sometimes not saved for offline use. A test harness found it, and it now passes all 16 scenarios.
+- **Accessibility**:
+  - Focus returns to the right place after closing cook mode or clearing ticks.
+  - Stronger pink for links and buttons.
+  - Readable Delete text and Ingredients toggle in dark mode.
+  - 44px tap targets for timers, buttons and links.
+  - The update toast is announced.
+
 ## Questions for Anje (nothing changed, her words kept as written)
 - Brownies: step 4 says "caster sugar" but the list says "Granulated sugar". Are they the same?
 - Brownies: is 170 / 180 degrees in °C?

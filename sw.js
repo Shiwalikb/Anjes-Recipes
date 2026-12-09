@@ -1,7 +1,7 @@
 /* Anje's Recipes: offline helper.
    Keeps a copy of the site on the device so it opens without internet.
    VERSION is filled in by build.sh on every build. */
-const VERSION = '20261210032809';
+const VERSION = '20261210033116';
 const CORE = 'anje-core-' + VERSION;
 const LIBS = 'anje-libs-v1';      // fonts and pinned library versions never change, keep across builds
 const PICS = 'anje-photos-v1';    // recipe photos
@@ -36,7 +36,8 @@ self.addEventListener('activate', e => {
 const fromCache = async (cacheName, req) => (await caches.open(cacheName)).match(req, { ignoreSearch: cacheName === CORE });
 // only good responses are saved; opaque ones are never cached (we can't tell if they failed)
 async function put(cacheName, key, res){
-  if (res && res.ok) { try { await (await caches.open(cacheName)).put(key, res.clone()); } catch {} }
+  const copy = res && res.ok && res.clone(); // clone before any await: the page may start reading the body
+  if (copy) { try { await (await caches.open(cacheName)).put(key, copy); } catch {} }
   return res;
 }
 // third-party files: fetched in cors mode so we can check res.ok; if the server refuses cors, pass through uncached
