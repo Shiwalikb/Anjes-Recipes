@@ -511,7 +511,7 @@ svg.mascot.off *{animation-play-state:paused!important}
 .cook-ingbtn{align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .cook-ingbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--ink);color:#2a1020}
 .tip .linkish{padding:12px 4px}
-:root[data-theme="dark"] .btn-danger{color:#ff8aa0}
+:root[data-theme="dark"] .btn-danger:not(.solid){color:#ff8aa0}
 @media (pointer:coarse){.timer{min-height:44px}}
 .cook-nav{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
 .cook-nav .btn{min-height:60px;font-size:1.2rem}
@@ -1145,6 +1145,7 @@ function cleanRecipe(d){
   d = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
   const out = {};
   for (const k of Object.keys(d)) if (k !== '__proto__') out[k] = d[k];
+  if ('cooked' in out && !Array.isArray(out.cooked)) delete out.cooked;
   return Object.assign(out, normalize(d), { photos: (Array.isArray(d.photos) ? d.photos : []).map(cleanPhoto).filter(Boolean) });
 }
 
@@ -1360,7 +1361,7 @@ const SORTS = [['new', 'Newest'], ['az', 'A–Z'], ['cooked', 'Recently cooked']
 const rating = r => Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5 ? r.rating : 0; // anything else = unrated
 const hearts = n => '♥'.repeat(n) + '♡'.repeat(5 - n);
 let sortBy = store.get('anje-sort'); if (!SORTS.some(s => s[0] === sortBy)) sortBy = 'new';
-const lastCooked = r => Math.max(0, ...(r.cooked || []).map(Number).filter(Number.isFinite));
+const lastCooked = r => Math.max(0, ...(Array.isArray(r.cooked) ? r.cooked : []).map(Number).filter(Number.isFinite));
 const sorters = {
   new: byNewest,
   az: (a, b) => (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' }),
@@ -1703,7 +1704,7 @@ function confirmDelete(r){
 const INERT = '.topbar,#view,#foot', FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 function openLayer(html){
   const l = $('#layer');
-  if (l._undo) l._undo(); else l._prev = document.activeElement;
+  if (l._undo) l._undo(); else if (!l.firstChild) l._prev = document.activeElement; // re-opening over itself keeps the original opener
   l.innerHTML = html; l._undo = null;
   document.querySelectorAll(INERT).forEach(n => n.inert = true);
   const d = l.firstElementChild;
@@ -1721,7 +1722,7 @@ function openLightbox(src){
   $('#layer').onclick = () => closeLayer();
 }
 document.addEventListener('keydown', e => {
-  const more = e.key === 'Escape' && document.querySelector('details.more[open]');
+  const more = e.key === 'Escape' && !$('#layer').firstChild && document.querySelector('details.more[open]');
   if (more) { more.open = false; more.querySelector('summary').focus(); return; }
   const l = $('#layer'); if (!l.innerHTML) return;
   if (e.key === 'Escape') closeLayer();

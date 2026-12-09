@@ -77,6 +77,8 @@ Everything below is in `src/page.html`, built with `./build.sh`, and checked in 
   - 44px tap targets for timers, buttons and links.
   - The update toast is announced.
 
+- **Review fixes**: focus returns to Surprise me after closing it. Esc now closes an open photo even when the More menu was open. The dark-mode Delete confirm button is readable again. A malformed "cooked" entry from a backup can't break the home page.
+
 ## Questions for Anje (nothing changed, her words kept as written)
 - Brownies: step 4 says "caster sugar" but the list says "Granulated sugar". Are they the same?
 - Brownies: is 170 / 180 degrees in °C?
