@@ -1,0 +1,67 @@
+# Changelog: overnight improvements (2026-12-10)
+
+Everything below is in `src/page.html`, built with `./build.sh`, and checked in the browser preview.
+**Not committed, not pushed, and the Claude artifact has not been republished.** The live site is unchanged until you push.
+
+## Round 1: cooking features
+- **Keep screen on** button on every recipe page, so the phone doesn't dim mid-recipe. It only works on recipe pages, and the browser turns it off when you switch apps. If the browser refuses, it says so.
+- **Tap-to-start timers** inside method steps. "30 mins", "1 hour", "15 mins" and similar become buttons: tap to start (⏲ 29:58), tap to pause (⏸), tap again to resume. When a timer finishes there is a beep, a vibration, a toast and "✓ done". Timers keep counting if you open another recipe. Tapping a timer doesn't tick off its step. Things like "170 degrees", "1 inch" and "1/4th cup" are not turned into timers.
+- **Share** button: sends the recipe as tidy plain text (title, ingredients, numbered method, notes) through the phone's share sheet. On laptops it copies the text instead.
+- **Print** button plus a print layout: no backgrounds or buttons, ink-friendly, two columns, nothing split across pages.
+- **Faster fonts**: dropped 2 font weights the page never used. It should look identical.
+
+## Round 2: accessibility, reliability, polish (multi-agent)
+- **Dialogs** (delete, sync, crop, photo viewer): keyboard focus starts on the safe "Keep it" button and Tab stays inside the dialog. Escape returns you to where you were, and the page behind can't be clicked. Tall dialogs now scroll on small phones. The photo viewer has a close (×) button. The crop tool cleans up after itself when cancelled.
+- **Search**: works with screen readers (combobox), arrow keys and Enter. It closes when you tab away. Tapping a result can't get lost on Safari. Highlighting no longer breaks when you type several words (e.g. "garlic a").
+- **Filters**: selected chips show a ✓, and the selected crew friend gets an outline, so state isn't shown by colour alone. Keyboard focus stays on the chip you pressed.
+- **Contrast**: the eyebrow text, Delete button, soft grey text and pink button now all pass WCAG AA (4.5:1). Focus rings are visible on the search and form fields. Delete is readable in dark mode too.
+- **Bigger tap targets on phones**: filter chips and "All recipes" are 44px tall, and the photo × is 36px.
+- **Photo pickers** (add, more photos, restore backup) work with the keyboard.
+- **Saving**: a failed save no longer uploads photos twice on retry, and a photo that can't be saved now says so instead of disappearing.
+- **Photo reading**: leaving the Add page mid-read no longer leaves a dead spinner.
+- **Sync**: a photo upload can no longer overwrite an edit made while it was uploading.
+- **Keep screen on**: fixed a double-tap race that could leave the screen lock on.
+- Harmless "transition skipped" console errors silenced.
+
+## Round 3: cooking features, data safety, smoothness (8 builders in parallel)
+- **👩‍🍳 Cook mode**: a full-screen view with one step at a time in big text.
+  - Move between steps with swipe, the Back/Next buttons or the arrow keys. Progress dots show where you are, an Ingredients button shows the list, and the last step ends with "Done ♡".
+  - The screen stays on while it's open, and timers work inside it.
+  - Steps you move past are ticked on the recipe page.
+- **Check-offs remembered**: ticked ingredients and steps survive closing the browser. They are saved per recipe on this device, and "↺ Start fresh" clears them.
+- **✓ I cooked this**: logs the date and shows "Cooked 2× · last 10 Dec" on the recipe and "cooked 2×" on its card.
+- **Tidier buttons**: the recipe page shows Cook · Favourite · Keep screen on · I cooked this. Edit, Print, Share and Delete moved into "⋯ More", which closes on an outside click or Escape.
+- **Home page**:
+  - a **Sort** menu (Newest / A–Z / Recently cooked / Favourites first) that remembers its setting
+  - a greeting that changes with the time of day
+  - a **Today's pick** that stays the same all day and prefers recipes not cooked recently
+- **Data safety (sync)**:
+  - Edits can't be lost when two devices' clocks disagree.
+  - A deleted recipe can't come back to life, including when you delete during a sync.
+  - One broken record can't stop the sync or blank the page, because synced and restored data is cleaned first.
+  - Photos are only removed from the cloud after the delete is final.
+  - Restoring a backup never overwrites newer recipes.
+  - If the browser can't save at all, a warning appears.
+  - The phone is asked to keep the storage permanently.
+- **Smoother on phones**:
+  - Off-screen mascots pause their animations, and the eye-following only runs with a mouse.
+  - No scroll parallax and no heavy blur/blend effects on touch screens.
+  - The search box doesn't rebuild the whole page on every keystroke.
+- **Dark mode**: mascot outlines are now visible. Polaroids, pills and borders no longer glare, and the sync badge is readable. A dark-mode user no longer sees a flash of the wrong theme on load.
+- **Offline / updates**:
+  - The app now notices new versions and shows "New version ready — tap to refresh" (it never reloads on its own while she's editing).
+  - A missing file can't block updates any more, broken responses are no longer cached forever, and a slow connection falls back to the offline copy after 4 s.
+  - `build.sh` now stops if a file the offline cache expects is missing.
+- **Integration fix**: cook mode and the saved check-offs were built separately, and testing them together found a crash, which is now fixed.
+
+## Questions for Anje (nothing changed, her words kept as written)
+- Brownies: step 4 says "caster sugar" but the list says "Granulated sugar". Are they the same?
+- Brownies: is 170 / 180 degrees in °C?
+- Mustard Fish **"Spl."**: what does it stand for? (Probably "Special"; left as written.)
+- None of the three recipes has "Serves" or "Time" filled in. Add them if she wants them on the cards.
+
+## Decisions for you
+- **Supabase security, please check**: the database rules let *any* signed-in account read and change all recipes. That's safe only while sign-ups stay **disabled** in Supabase → Authentication → Settings (my notes say they are, but please confirm). Optional hardening: restrict the policies to Anje's email, and limit the photos bucket to JPEGs under 3 MB.
+- Testing note: the preview tool uses an old scratch folder path in `~/Desktop/.claude/launch.json`. I copied builds there rather than edit that file.
+- Pushing to GitHub Pages and republishing the artifact were left for you.
+- The recipe page now has 6 buttons (Favourite, Keep screen on, Edit, Print, Share, Delete). They wrap fine on a phone. If it feels busy, Print could be hidden on phones.
