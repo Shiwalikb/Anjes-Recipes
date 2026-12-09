@@ -100,6 +100,15 @@ Everything below is in `src/page.html`, built with `./build.sh`, and checked in 
   - Tidier chips and cards, and the empty state is a taped paper note.
   - Light-mode text on yellow and orange recipes now meets contrast rules (it was too faint).
 
+## Round 6: scaler, notes, smarter search
+- **½× · 1× · 2× · 3× servings scaler** above the ingredients. It changes the amounts shown (50% chocolate stays 50%), and "Serves 5-6 → 10–12" updates to match. It's display only: her saved recipe never changes.
+- **My notes ✎**: a sticky note on every recipe for "less sugar next time" and the like. Tap it to write; Ctrl/⌘+Enter saves and Esc cancels.
+- **Smarter search**:
+  - Each result shows where it matched ("in ingredients: …butter…").
+  - The 5 most recent searches appear when the box is empty.
+  - Esc clears the box, then closes the list.
+  - The no-results message suggests trying an ingredient instead.
+
 ## Questions for Anje (nothing changed, her words kept as written)
 - Brownies: step 4 says "caster sugar" but the list says "Granulated sugar". Are they the same?
 - Brownies: is 170 / 180 degrees in °C?
