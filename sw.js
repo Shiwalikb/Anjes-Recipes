@@ -1,7 +1,7 @@
 /* Anje's Recipes: offline helper.
    Keeps a copy of the site on the device so it opens without internet.
    VERSION is filled in by build.sh on every build. */
-const VERSION = '20261210034550';
+const VERSION = '20261210034758';
 const CORE = 'anje-core-' + VERSION;
 const LIBS = 'anje-libs-v1';      // fonts and pinned library versions never change, keep across builds
 const PICS = 'anje-photos-v1';    // recipe photos

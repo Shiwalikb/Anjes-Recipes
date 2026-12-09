@@ -111,6 +111,14 @@ Everything below is in `src/page.html`, built with `./build.sh`, and checked in 
 
 - **Fixes**: the timer pill was white-on-white in light mode. Reduced motion is now respected in older Safari. Toasts no longer cover the timer pill. The shopping list no longer flashes when it changes.
 
+## Round 7: easier navigation
+- **Jump bar** on recipes: Ingredients · Method · My notes · Photos. It stays under the header and marks where you are with bold and an underline.
+- **← Previous / Next →** recipe at the bottom of each recipe, following the home page's current sort and filter. On a phone you can swipe left or right; on a keyboard, [ and ].
+- **Back to where you were**: returning home restores your scroll position, and "← All recipes" behaves like the browser's Back button.
+- **↑ Back to top** button on long pages. It moves up out of the way of the timer pill.
+- **Shortcuts**: / searches, Esc goes back home, and ? lists all the shortcuts.
+- Decision for you: Previous/Next replace the page in the browser's history, so Back always goes home rather than stepping through every recipe you viewed. Say if you'd prefer the other way.
+
 ## Questions for Anje (nothing changed, her words kept as written)
 - Brownies: step 4 says "caster sugar" but the list says "Granulated sugar". Are they the same?
 - Brownies: is 170 / 180 degrees in °C?

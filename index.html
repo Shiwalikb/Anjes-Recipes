@@ -629,6 +629,31 @@ svg.mascot.off *{animation-play-state:paused!important}
 .shop-list input:checked::before{content:"✓"}
 .shop-list li.done span{text-decoration:line-through;text-decoration-color:var(--pink-strong);opacity:.6}
 @media (pointer:coarse){.shop-list label{min-height:44px}}
+/* getting around: jump bar, prev/next, back to top */
+html:has(.jumpbar){scroll-padding-top:max(140px,calc(var(--topbar-h,66px) + 64px))}
+.jumpbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--topbar-h,66px));z-index:19;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding:4px 6px;font-size:.9rem;
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--hair,var(--rule))}
+.jumpbar::-webkit-scrollbar{display:none}
+.jumpbar>span{color:var(--ink-soft);opacity:.6}
+.jumpbar button{display:inline-grid;font:inherit;font-weight:600;color:var(--ink-soft);background:none;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap;text-underline-offset:6px;text-decoration-thickness:2px}
+.jumpbar button::after{content:attr(data-label);font-weight:800;height:0;visibility:hidden;overflow:hidden} /* reserve the bold width so nothing shifts */
+.jumpbar button:hover{color:var(--ink)}
+.jumpbar button[aria-current]{color:var(--ink);font-weight:800;text-decoration:underline;text-decoration-color:var(--pink-strong)}
+.jumpbar button:focus-visible{outline-offset:-2px}
+.page:has(+.rnav){margin-bottom:20px}
+.rnav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:48px}
+.rnav a{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 16px;border-radius:14px;border:1px solid var(--hair,var(--rule));background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700}
+.rnav a:hover{color:var(--pink-strong)}
+.rnav small{color:var(--ink-soft);font-weight:600;font-size:.8rem}
+.rnav a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rnav .rnav-next{grid-column:2;text-align:right}
+.to-top{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:44;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--hair,var(--rule));background:var(--paper);color:var(--ink);font:700 1.2rem/1 var(--font-ui);box-shadow:var(--shadow);cursor:pointer}
+.to-top[hidden],body:has(#layer:not(:empty)) .to-top{display:none}
+.to-top:hover{color:var(--pink-strong)}
+body:has(#timer-pill:not([hidden])) .to-top{bottom:calc(72px + env(safe-area-inset-bottom,0px))} /* sit above the timer pill (16 + 44 + gap) */
+@media (pointer:coarse){.jumpbar button,.rnav a{min-height:44px}}
+@media print{.jumpbar,.rnav,.to-top{display:none!important}}
 /* surprise me */
 .sp-btn{margin-top:.6rem}
 .sp-card h2{min-height:1.2em}
@@ -1588,7 +1613,7 @@ function todaysPick(){
 let introDone = false;
 document.addEventListener('change', e => { if (e.target.id !== 'sort-sel') return; sortBy = e.target.value; store.set('anje-sort', sortBy); renderHome(); $('#sort-sel')?.focus(); });
 function renderHome(){
-  const cs = $('.crew')?.scrollLeft || 0; renderHomeInner(); const c = $('.crew'); if (c) c.scrollLeft = cs;
+  const cs = $('.crew')?.scrollLeft || 0; renderHomeInner(); const c = $('.crew'); if (c) c.scrollLeft = cs; homeRestore();
 }
 function renderHomeInner(){
   const view = $('#view');
@@ -1719,6 +1744,7 @@ function renderRecipe(id){
   view.innerHTML = `
     <article class="recipe" style="${styleVars(r)}">
       <a class="back" href="#">← All recipes</a>
+      ${jumpBar(r)}
       <div class="page">
         <span class="tape tl"></span><span class="tape tr"></span>
         <header class="r-head">
@@ -1760,11 +1786,12 @@ function renderRecipe(id){
         </div>
         <section class="note mynote" aria-labelledby="mn-h"><h2 id="mn-h">My notes ✎</h2>
           <button class="mynote-btn${r.notes ? '' : ' empty'}" type="button" data-act="note-edit">${r.notes ? esc(r.notes) : 'Tap to add a note — what you\'d change next time, who loved it…'}</button></section>
-        ${photos.length ? `<section class="originals"><h2 class="hand-h">The original page${photos.length > 1 ? 's' : ''}</h2>
+        ${photos.length ? `<section class="originals"><h2 class="hand-h" id="ph-h">The original page${photos.length > 1 ? 's' : ''}</h2>
           <div class="polaroids">${photos.map((p, i) => `<button class="polaroid" type="button" data-photo="${i}" style="--r:${i % 2 ? '2deg' : '-2deg'}" aria-label="Open original photo ${i + 1}"><img src="${esc(photoSrc(p))}" alt="Original recipe page ${i + 1}" loading="lazy"></button>`).join('')}</div></section>` : ''}
       </div>
+      ${recipeNav(r)}
     </article>`;
-  paintTimers();
+  paintTimers(); jumpWatch();
 }
 $('#view').addEventListener('change', e => {
   const cb = e.target.closest('input[data-ing]'); if (!cb) return;
@@ -2671,6 +2698,104 @@ new MutationObserver(paintPill).observe($('#layer'), { childList: true }); // co
   if (timers.size && !timerTick) timerTick = setInterval(paintTimers, 1000);
   paintPill();
 }
+
+/* 4b. getting around: jump bar, prev/next (+ swipe, [ ]), home scroll memory, back to top, shortcuts */
+var jumpIO = null, homeY = null, lastHomeY = 0, backIsHome = false, navReplacing = false; // var: renderRecipe may call in before this line runs
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isTyping = el => !!el && (el.isContentEditable || /^(TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file)$/.test(el.type)));
+const isHomeHash = h => !/^(recipe-|edit-|add$)/.test(h); // mirrors route()
+function jumpBar(r){
+  const js = [['ing-h', 'Ingredients'], ['m-h', 'Method'], ['mn-h', 'My notes'], ...((r.photos || []).length ? [['ph-h', 'Photos']] : [])];
+  return `<nav class="jumpbar" aria-label="Jump to section">${js.map(([id, l]) => `<button type="button" data-jump="${id}" data-label="${l}">${l}</button>`).join('<span aria-hidden="true">·</span>')}</nav>`;
+}
+function jumpMark(b){ document.querySelectorAll('#view [data-jump]').forEach(x => x === b ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')); }
+function jumpWatch(){
+  jumpIO?.disconnect(); jumpIO = null;
+  const bar = $('#view .jumpbar'); if (!bar || !('IntersectionObserver' in window)) return;
+  const pairs = [...bar.querySelectorAll('[data-jump]')].map(b => [b, document.getElementById(b.dataset.jump)?.closest('section')]).filter(p => p[1]);
+  const seen = new Set(), off = ($('.topbar')?.offsetHeight || 0) + bar.offsetHeight + 8;
+  jumpIO = new IntersectionObserver(es => {
+    es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+    const p = pairs.find(p => seen.has(p[1])); if (p) jumpMark(p[0]);
+  }, { rootMargin: `-${off}px 0px -55% 0px` }); // "current" = first section crossing the band just under the bars
+  pairs.forEach(p => jumpIO.observe(p[1]));
+}
+// same filter + sort as the home grid; if this recipe isn't in it (opened from search), fall back to every recipe in that sort
+function navNeighbours(r){
+  const mF = filter.startsWith('m:') ? filter.slice(2) : '';
+  const pass = x => filter === 'all' || (filter === 'fav' ? x.fav : mF ? x.mascot === mF : x.category === filter);
+  let list = recipes.filter(x => pass(x) && matches(x, query)).sort(sorters[sortBy]);
+  if (!list.includes(r)) list = recipes.slice().sort(sorters[sortBy]);
+  const i = list.indexOf(r); return [list[i - 1], list[i + 1]];
+}
+function recipeNav(r){
+  const [p, n] = navNeighbours(r); if (!p && !n) return '';
+  const a = (x, rel, word) => x ? `<a class="rnav-${rel}" href="#recipe-${esc(x.id)}" rel="${rel}" data-nav><small>${rel === 'prev' ? '← ' : ''}${word}${rel === 'next' ? ' →' : ''}</small><span>${esc(x.title || 'Untitled recipe')}</span></a>` : '';
+  return `<nav class="rnav" aria-label="Previous and next recipe">${a(p, 'prev', 'Previous')}${a(n, 'next', 'Next')}</nav>`;
+}
+// prev/next swaps the history entry instead of stacking one, so Back (and "All recipes") still lands on home
+function navGo(x){ if (!x) return; navReplacing = true; location.replace('#recipe-' + x.id); }
+function navStep(d){ const r = route().name === 'recipe' && find(route().id); if (r) navGo(navNeighbours(r)[d > 0 ? 1 : 0]); }
+function homeRestore(){ if (homeY == null) return; const y = homeY; homeY = null; queueMicrotask(() => window.scrollTo(0, y)); } // runs after the router's scrollTo(0)
+window.addEventListener('hashchange', e => {
+  const from = new URL(e.oldURL).hash.slice(1), to = route().name;
+  if (!navReplacing) backIsHome = to === 'recipe' && isHomeHash(from);
+  navReplacing = false;
+  if (isHomeHash(from) && to !== 'home') homeY = lastHomeY;
+  if (to !== 'recipe') { jumpIO?.disconnect(); jumpIO = null; }
+});
+document.addEventListener('click', e => {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const j = e.target.closest('[data-jump]');
+  if (j) {
+    const h = document.getElementById(j.dataset.jump); if (!h) return;
+    h.closest('section').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+    h.tabIndex = -1; h.focus({ preventScroll: true }); jumpMark(j); return;
+  }
+  const nav = e.target.closest('#view a[data-nav]');
+  if (nav) { e.preventDefault(); navGo(find(nav.getAttribute('href').slice(8))); return; }
+  if (e.target.closest('#view .recipe > .back') && backIsHome) { e.preventDefault(); history.back(); }
+});
+const toTop = document.createElement('button');
+toTop.type = 'button'; toTop.className = 'to-top'; toTop.hidden = true; toTop.title = 'Back to top'; toTop.setAttribute('aria-label', 'Back to top');
+toTop.innerHTML = '<span aria-hidden="true">↑</span>'; document.body.appendChild(toTop);
+toTop.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  const h = $('#view h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+});
+window.addEventListener('scroll', () => {
+  if (route().name === 'home') lastHomeY = window.scrollY;
+  toTop.hidden = window.scrollY < 2 * innerHeight;
+  if (jumpIO && innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) jumpMark([...document.querySelectorAll('#view [data-jump]')].pop()); // last section may never reach the band
+}, { passive: true });
+if ('ResizeObserver' in window) new ResizeObserver(() => document.documentElement.style.setProperty('--topbar-h', $('.topbar').offsetHeight + 'px')).observe($('.topbar'));
+let swipe = null;
+document.addEventListener('touchstart', e => {
+  swipe = null; const p = e.touches[0];
+  if (e.touches.length !== 1 || route().name !== 'recipe' || $('#layer').firstChild || (window.visualViewport?.scale || 1) > 1.01) return;
+  if (p.clientX < 24 || p.clientX > innerWidth - 24 || e.target.closest('textarea,select,input,[contenteditable],.polaroids,.jumpbar')) return; // screen edges belong to the browser's back gesture
+  swipe = { x: p.clientX, y: p.clientY, t: Date.now(), axis: '' };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!swipe) return; const p = e.touches[0], dx = Math.abs(p.clientX - swipe.x), dy = Math.abs(p.clientY - swipe.y);
+  if (!swipe.axis && (dx > 10 || dy > 10)) swipe.axis = dx > dy * 1.5 ? 'x' : 'y'; // decided once: a scroll-ish start kills the swipe
+  if (swipe.axis === 'y' || e.touches.length > 1) swipe = null;
+}, { passive: true });
+document.addEventListener('touchcancel', () => { swipe = null; });
+document.addEventListener('touchend', e => {
+  const s = swipe; swipe = null; if (!s || s.axis !== 'x') return;
+  const p = e.changedTouches[0], dx = p.clientX - s.x, dy = p.clientY - s.y;
+  if (Math.abs(dx) > 80 && Math.abs(dx) > 2 * Math.abs(dy) && Date.now() - s.t < 800 && !String(getSelection())) navStep(dx < 0 ? 1 : -1);
+});
+// capture phase: decide before the layer/menu Escape handlers close things, so one Escape never does two jobs
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || isTyping(document.activeElement)) return;
+  if ($('#layer').firstChild || document.querySelector('details.more[open], dialog[open]')) return;
+  if (e.key === '?') { e.preventDefault(); toast('Shortcuts:  /  search  ·  [ ]  previous / next recipe  ·  Esc  all recipes  ·  ?  this help'); return; }
+  if (route().name !== 'recipe') return;
+  if (e.key === '[' || e.key === ']') { e.preventDefault(); navStep(e.key === ']' ? 1 : -1); }
+  else if (e.key === 'Escape') { e.preventDefault(); $('#view .recipe > .back')?.click(); }
+}, true);
 
 /* 5. tap a mascot and it does its trick */
 const TRICKS = { prawn:'flip', fish:'bubbles', cake:'candle', donut:'spin', brownie:'squish', cupcake:'jump', cookie:'roll', egg:'wobble',
